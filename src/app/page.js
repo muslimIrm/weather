@@ -1,103 +1,89 @@
-import Image from "next/image";
-
+"use client"
+import { use, useEffect, useState } from "react"
+import GetData from "./GETdataCom"
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [localPostion, setLocalPositon] = useState({ latitude: 0, longitude: 0 })
+  useEffect(() => {
+    navigator.geolocation.getCurrentPosition(success, null)
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  }, [])
+
+  const success = (postion) => {
+    setLocalPositon({ latitude: postion.coords.latitude, longitude: postion.coords.longitude })
+
+  }
+
+  const d = GetData(`${localPostion.latitude},${localPostion.longitude}`)
+  const [data, setData] = useState([])
+  useEffect(() => {
+    setData(d)
+
+  }, [d])
+  console.log("d", d)
+  console.log("length", data.length != 0)
+
+  const f = (d) => {
+    let content = d
+    console.log(content)
+    const co = content.map((d, i) => {
+      console.log("i", i)
+      return <div key={i} className="flex items-center justify-center flex-col !gap-3 bg-neutral-500/30 backdrop-blur-md !px-3 !py-2 rounded-2xl h-46">
+        <h1 className="text-xl">{d[i].date}</h1>
+        <p>درجة الحرارة الصغرى: <span>{d[i].day.maxtemp_c}&deg;</span></p>
+        <p>درجة الحرارة الكبرى: <span>{d[i].day.mintemp_c}&deg;</span></p>
+        <p>متسوط الحرارة:<span>{d[i].day.avgtemp_c}</span>&deg;</p>
+        <p>سرعة الرياح(كم/س): <span>{d[i].day.maxwind_kph}</span></p>
+      </div>
+    }
+    )
+    console.log(co)
+
+  }
+
+  return (
+    <div className="relative max-w-dvw overflow-hidden min-w-dvw h-dvh">
+      <img src="/bg.jpg" className=" -z-1 absolute top-0 left-0 w-full !bg-cover !bg-center bg-no-repeat min-w-[900px] h-full" />
+      <div className="w-full"></div>
+      <div className="!w-[95%] md:!w-[90%] lg:!w-[88%] xl:!w-[85%] !mx-auto !my-0 !h-full">
+        <div className="w-full flex flex-col !gap-4 items-center justify-center !h-full">
+          <div className="flex !gap-3 max-md:flex-col-reverse items-center justify-center w-full">
+            <div className="flex max-w-100 items-center justify-center !gap-4 flex-wrap max-md:!gap-2">
+              {
+                data.length != 0 ? data.forecast.forecastday.map((d, i) => {
+                  if (i != 0) {
+                    return (
+                      <div key={i} className="flex items-center justify-center flex-col !gap-3 max-md:!gap-2 h-auto bg-neutral-500/30 backdrop-blur-md !px-3 !py-2 rounded-2xl max-md:!px-2 max-md:!py-1">
+                        <h1 className="text-lg font-bold">{d.date}</h1>
+                        <p className="max-md:text-xs font-bold">درجة الحرارة الصغرى: <span>{d.day.maxtemp_c}&deg;</span></p>
+                        <p className="max-md:text-xs font-bold">درجة الحرارة الكبرى: <span>{d.day.mintemp_c}&deg;</span></p>
+                        <p className="max-md:text-xs font-bold">متسوط الحرارة:<span>{d.day.avgtemp_c}</span>&deg;</p>
+                        <p className="max-md:text-xs font-bold">سرعة الرياح(كم/س): <span>{d.day.maxwind_kph}</span></p>
+                      </div>)
+                  }
+                }
+                )
+                  :
+                  <div></div>
+              }
+
+            </div>
+            <div dir="rtl" className="flex flex-col !gap-3 bg-neutral-500/30 backdrop-blur-md !px-7 !py-3 rounded-2xl max-md:!px-4 max-md:!py-2 max-md:!gap-2">
+              <h1 className=" max-md:text-xl text-2xl font-bold">المنطقة: <span>{data.length != 0 ? data.location.region : ""}</span></h1>
+              <p className="max-md:text-sm font-bold">درجة الحرارة : <span>{data.length != 0 ? data.current.temp_c : "0"}&deg;</span></p>
+              <p className="max-md:text-sm font-bold">درجة الحرارة المحسوسة : <span>{data.length != 0 ? data.current.feelslike_c : "0"}&deg;</span></p>
+              <p className="max-md:text-sm font-bold">سرعة الرياح(كم/س): <span>{data.length != 0 ? data.current.wind_kph : "0"}كم</span></p>
+              <p className="max-md:text-sm font-bold">اتجاه الرياح(بالدرجة): <span>{data.length != 0 ? data.current.wind_kph : "0"}كم</span></p>
+              <p className="max-md:text- font-bold">الرطوبة: <span>{data.length != 0 ? data.current.wind_degree : "0"} &deg;</span></p>
+              <p className="max-md:text-sm font-bold">الغيوم:<span>{data.length != 0 ? data.current.cloud : "0"}%</span></p>
+            </div>
+
+          </div>
+          <div className="flex items-center justify-center flex-wrap">
+
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+
     </div>
   );
 }
